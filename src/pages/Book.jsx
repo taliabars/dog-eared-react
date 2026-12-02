@@ -1,10 +1,11 @@
 
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import { API_URL, getBookImage } from "../api";
 import "./Book.css";
 
 function Book() {
-    const { id } = useParams();
+    const { id = "1" } = useParams();
 
     const [book, setBook] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -22,7 +23,7 @@ function Book() {
 
             try {
                 const response = await fetch(
-                    `https://dog-eared-server.onrender.com/api/books/${id}`,
+                    `${API_URL}/${id}`,
                     { signal: controller.signal }
                 );
 
@@ -49,7 +50,8 @@ function Book() {
         return () => controller.abort();
     }, [id]);
 
-    const showPlaceholder = book && (!book.img_name || imageError);
+    const showPlaceholder =
+        book && (!book.img_name || imageError);
 
     return (
         <main className="book-detail-page">
@@ -79,7 +81,7 @@ function Book() {
                             </div>
                         ) : (
                             <img
-                                src={`${import.meta.env.BASE_URL}images/${book.img_name}`}
+                                src={getBookImage(book.img_name)}
                                 alt={book.title}
                                 onError={() => setImageError(true)}
                             />
@@ -95,9 +97,17 @@ function Book() {
                         </p>
 
                         <div className="book-detail-facts">
-                            <p><strong>Genre:</strong> {book.genre}</p>
-                            <p><strong>Rating:</strong> {book.rating}/5 Stars</p>
-                            <p><strong>Length:</strong> {book.pages} Pages</p>
+                            <p>
+                                <strong>Genre:</strong> {book.genre}
+                            </p>
+
+                            <p>
+                                <strong>Rating:</strong> {book.rating}/5 Stars
+                            </p>
+
+                            <p>
+                                <strong>Length:</strong> {book.pages} Pages
+                            </p>
                         </div>
 
                         <h3>About This Book</h3>
@@ -111,9 +121,9 @@ function Book() {
                         <h3>Why I Recommend It</h3>
 
                         <p>
-                            This book earned a spot on my recommendation
-                            list because of its memorable reading experience.
-                            Explore more books to find your next favorite read.
+                            This book is part of the Dog-Eared
+                            recommendation collection. Explore more
+                            books to find your next favorite read.
                         </p>
 
                         <Link to="/browse" className="button">

@@ -1,22 +1,37 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { API_URL } from "../api";
 import "./AddBookForm.css";
 
-const API_URL = "https://dog-eared-server.onrender.com/api/books";
+const initialForm = {
+    title: "",
+    author: "",
+    genre: "",
+    rating: "5",
+    pages: ""
+};
 
 function AddBookForm({ onBookAdded }) {
-    const [formData, setFormData] = useState({
-        title: "",
-        author: "",
-        genre: "",
-        rating: "5",
-        pages: "",
-        img_name: ""
-    });
-
+    const [formData, setFormData] = useState(initialForm);
+    const [image, setImage] = useState(null);
+    const [preview, setPreview] = useState("");
     const [errors, setErrors] = useState([]);
     const [message, setMessage] = useState("");
     const [sending, setSending] = useState(false);
+
+    const fileInput = useRef(null);
+
+    useEffect(() => {
+        if (!image) {
+            setPreview("");
+            return;
+        }
+
+        const imageURL = URL.createObjectURL(image);
+        setPreview(imageURL);
+
+        return () => URL.revokeObjectURL(imageURL);
+    }, [image]);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -25,6 +40,40 @@ function AddBookForm({ onBookAdded }) {
             ...previous,
             [name]: value
         }));
+    };
+
+    const handleImageChange = (event) => {
+        const file = event.target.files[0];
+
+        setErrors([]);
+        setMessage("");
+
+        if (!file) {
+            setImage(null);
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            setErrors(["Please select a JPG, PNG, or WEBP image."]);
+            setImage(null);
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setErrors(["The cover image must be 5 MB or smaller."]);
+            setImage(null);
+            event.target.value = "";
+            return;
+        }
+
+        setImage(file);
     };
 
     const validateBook = () => {
@@ -60,6 +109,10 @@ function AddBookForm({ onBookAdded }) {
             newErrors.push("Pages must be a whole number from 1 to 5000.");
         }
 
+        if (!image) {
+            newErrors.push("A book cover image is required.");
+        }
+
         return newErrors;
     };
 
@@ -78,51 +131,45 @@ function AddBookForm({ onBookAdded }) {
             return;
         }
 
-        const newBook = {
-            title: formData.title.trim(),
-            author: formData.author.trim(),
-            genre: formData.genre.trim(),
-            rating: Number(formData.rating),
-            pages: Number(formData.pages),
-            img_name: formData.img_name.trim()
-        };
+        const newBook = new FormData();
+
+        newBook.append("title", formData.title.trim());
+        newBook.append("author", formData.author.trim());
+        newBook.append("genre", formData.genre.trim());
+        newBook.append("rating", formData.rating);
+        newBook.append("pages", formData.pages);
+        newBook.append("image", image);
 
         setSending(true);
 
         try {
             const response = await fetch(API_URL, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(newBook)
+                body: newBook
             });
 
             const result = await response.json();
 
             if (!response.ok) {
-                if (result.errors) {
-                    setErrors(result.errors);
-                } else {
-                    setErrors(["Unable to add book. Please try again."]);
-                }
+                setErrors(
+                    result.errors ||
+                    [result.message || "Unable to add book."]
+                );
                 return;
             }
 
             onBookAdded(result.book);
 
             setMessage("Book added successfully!");
+            setFormData(initialForm);
+            setImage(null);
 
-            setFormData({
-                title: "",
-                author: "",
-                genre: "",
-                rating: "5",
-                pages: "",
-                img_name: ""
-            });
+            if (fileInput.current) {
+                fileInput.current.value = "";
+            }
         } catch (error) {
             console.error(error);
+
             setErrors([
                 "Could not connect to the server. Please try again."
             ]);
@@ -140,8 +187,13 @@ function AddBookForm({ onBookAdded }) {
                 Dog-Eared collection!
             </p>
 
-            <form className="add-book-form" onSubmit={handleSubmit}>
+            <form
+                className="add-book-form"
+                onSubmit={handleSubmit}
+                encType="multipart/form-data"
+            >
                 <label htmlFor="book-title">Book Title</label>
+
                 <input
                     type="text"
                     id="book-title"
@@ -154,6 +206,7 @@ function AddBookForm({ onBookAdded }) {
                 />
 
                 <label htmlFor="book-author">Author</label>
+
                 <input
                     type="text"
                     id="book-author"
@@ -166,6 +219,7 @@ function AddBookForm({ onBookAdded }) {
                 />
 
                 <label htmlFor="book-genre">Genre</label>
+
                 <input
                     type="text"
                     id="book-genre"
@@ -180,6 +234,7 @@ function AddBookForm({ onBookAdded }) {
                 <div className="add-book-row">
                     <div>
                         <label htmlFor="book-rating">Rating</label>
+
                         <select
                             id="book-rating"
                             name="rating"
@@ -195,7 +250,10 @@ function AddBookForm({ onBookAdded }) {
                     </div>
 
                     <div>
-                        <label htmlFor="book-pages">Number of Pages</label>
+                        <label htmlFor="book-pages">
+                            Number of Pages
+                        </label>
+
                         <input
                             type="number"
                             id="book-pages"
@@ -212,22 +270,41 @@ function AddBookForm({ onBookAdded }) {
                 </div>
 
                 <label htmlFor="book-image">
-                    Cover Image Filename (Optional)
+                    Book Cover Image
                 </label>
-                <input
-                    type="text"
-                    id="book-image"
-                    name="img_name"
-                    value={formData.img_name}
-                    onChange={handleChange}
-                    placeholder="example.jpg"
-                />
 
-                <p className="add-book-hint">
-                    Leave this blank if you don't have a cover image.
-                    The image must already exist in the website's
-                    images folder.
-                </p>
+                <div className="cover-upload">
+                    {preview ? (
+                        <img
+                            className="cover-preview"
+                            src={preview}
+                            alt="Selected book cover preview"
+                        />
+                    ) : (
+                        <div className="cover-upload-empty">
+                            <span aria-hidden="true">📖</span>
+                            <h3>Upload a book cover</h3>
+                            <p>
+                                Choose an image of the book
+                                you're recommending.
+                            </p>
+                        </div>
+                    )}
+
+                    <input
+                        type="file"
+                        id="book-image"
+                        name="image"
+                        accept="image/jpeg,image/png,image/webp"
+                        ref={fileInput}
+                        onChange={handleImageChange}
+                        disabled={sending}
+                    />
+
+                    <p className="add-book-hint">
+                        JPG, PNG or WEBP · Maximum 5 MB
+                    </p>
+                </div>
 
                 <button
                     className="button"

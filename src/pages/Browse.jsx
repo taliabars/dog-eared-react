@@ -3,10 +3,9 @@ import { useState, useEffect } from "react";
 import BookCard from "../components/BookCard";
 import AddBookForm from "../components/AddBookForm";
 import EditBookForm from "../components/EditBookForm";
+import { API_URL } from "../api";
 import "./Browse.css";
 import "./BrowseActions.css";
-
-const API_URL = "https://dog-eared-server.onrender.com/api/books";
 
 function Browse() {
     const [books, setBooks] = useState([]);
@@ -129,7 +128,9 @@ function Browse() {
                 <div className="filter">Mood ▾</div>
             </div>
 
-            <AddBookForm onBookAdded={handleBookAdded} />
+            {!loading && (
+                <AddBookForm onBookAdded={handleBookAdded} />
+            )}
 
             {editingBook && (
                 <EditBookForm
@@ -184,7 +185,9 @@ function Browse() {
                                         onClick={() => {
                                             setEditingBook(book);
                                             setMessage("");
+                                            setDeletingId(null);
                                         }}
+                                        disabled={busyId !== null}
                                     >
                                         Edit Book
                                     </button>
@@ -195,6 +198,7 @@ function Browse() {
                                         onClick={() =>
                                             setDeletingId(book._id)
                                         }
+                                        disabled={busyId !== null}
                                     >
                                         Delete Book
                                     </button>

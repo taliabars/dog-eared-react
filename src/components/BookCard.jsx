@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { getBookImage } from "../api";
 import "./BookCard.css";
 
 function BookCard({
@@ -12,13 +13,12 @@ function BookCard({
     browse = false,
     link
 }) {
-    const [imageError, setImageError] = useState(false);
+    const [failedImage, setFailedImage] = useState("");
 
-    const imagePath = image
-        ? `${import.meta.env.BASE_URL}images/${image}`
-        : "";
+    const imagePath = getBookImage(image);
 
-    const showPlaceholder = !image || imageError;
+    const showPlaceholder =
+        !imagePath || failedImage === imagePath;
 
     const bookCover = showPlaceholder ? (
         <div
@@ -33,7 +33,7 @@ function BookCard({
         <img
             src={imagePath}
             alt={title}
-            onError={() => setImageError(true)}
+            onError={() => setFailedImage(imagePath)}
         />
     );
 
