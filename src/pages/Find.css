@@ -24,6 +24,7 @@
     background: #e8d8d0;
     padding: 50px;
     border-radius: 18px;
+    scroll-margin-top: 25px;
 }
 
 .find-question {
@@ -38,21 +39,92 @@
 
 .find-options {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
+}
+
+.find-options .quiz-option {
+    flex: 1 1 calc(25% - 20px);
+    box-sizing: border-box;
 }
 
 .find-quiz-button {
     text-align: center;
 }
 
-.find-quiz-button button {
+.find-quiz-button button,
+.retake-quiz {
     background: #4a2932;
     color: #f8f3eb;
     border: none;
     padding: 15px 30px;
     border-radius: 6px;
     font-size: 16px;
-    cursor: default;
+    cursor: pointer;
+}
+
+.find-quiz-button button:hover,
+.retake-quiz:hover {
+    background: #633b47;
+}
+
+.find-results {
+    text-align: center;
+    padding: 60px 0 30px;
+    scroll-margin-top: 20px;
+}
+
+.find-results > h2 {
+    color: #4a2932;
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.find-results > p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.find-results-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 25px;
+    margin: 35px 0;
+}
+
+.find-results-grid .book-card {
+    width: calc(25% - 19px);
+    min-width: 0;
+}
+
+.retake-quiz {
+    margin-top: 25px;
+}
+
+.find-no-results {
+    background: #e8d8d0;
+    border-radius: 12px;
+    padding: 35px 25px;
+    margin-top: 30px;
+}
+
+.find-no-results h3 {
+    color: #4a2932;
+    font-size: 26px;
+    margin-top: 0;
+}
+
+.find-no-results p {
+    line-height: 1.7;
+}
+
+.find-error {
+    background: #f7dddd;
+    color: #8b2929;
+    padding: 20px;
+    border-radius: 8px;
 }
 
 .find-how-it-works {
@@ -90,6 +162,12 @@
     line-height: 1.6;
 }
 
+@media only screen and (max-width: 1000px) {
+    .find-results-grid .book-card {
+        width: calc(33.333% - 17px);
+    }
+}
+
 @media only screen and (max-width: 768px) {
     .find-page {
         padding: 40px 6%;
@@ -112,6 +190,19 @@
         gap: 12px;
     }
 
+    .find-options .quiz-option {
+        width: 100%;
+        flex: auto;
+    }
+
+    .find-results > h2 {
+        font-size: 30px;
+    }
+
+    .find-results-grid .book-card {
+        width: calc(50% - 13px);
+    }
+
     .find-steps {
         flex-direction: column;
         align-items: center;
@@ -119,5 +210,15 @@
 
     .find-step {
         width: 100%;
+    }
+}
+
+@media only screen and (max-width: 550px) {
+    .find-results-grid .book-card {
+        width: 100%;
+    }
+
+    .find-results {
+        padding: 40px 0 20px;
     }
 }

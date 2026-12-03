@@ -42,19 +42,56 @@
     padding: 16px 35px;
     border-radius: 8px;
     font-size: 14px;
+    cursor: pointer;
+}
+
+.search-area button:hover {
+    background: #633b47;
 }
 
 .filters {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 20px;
     margin-bottom: 60px;
 }
 
 .filter {
     background: #e8d8d0;
-    padding: 15px 40px;
+    color: #4a2932;
+    padding: 15px 25px;
+    border: 1px solid #d7c7bf;
     border-radius: 8px;
+    font-size: 15px;
+    font-family: Arial, Helvetica, sans-serif;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+.filter:hover {
+    border-color: #4a2932;
+}
+
+.filter:focus,
+.search-area input:focus {
+    outline: 2px solid #4a2932;
+    outline-offset: 2px;
+}
+
+.clear-filters {
+    background: transparent;
+    color: #4a2932;
+    border: 1px solid #4a2932;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.clear-filters:hover {
+    background: #4a2932;
+    color: #f8f3eb;
 }
 
 .book-grid {
@@ -63,6 +100,35 @@
     justify-content: center;
     gap: 25px;
     margin-top: 20px;
+}
+
+.no-books-found {
+    background: #e8d8d0;
+    color: #4a2932;
+    text-align: center;
+    padding: 45px 25px;
+    border-radius: 12px;
+    margin: 30px 0;
+}
+
+.no-books-found h3 {
+    font-size: 26px;
+    margin-top: 0;
+}
+
+.no-books-found p {
+    line-height: 1.6;
+}
+
+.no-books-found button {
+    background: #4a2932;
+    color: #f8f3eb;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 25px;
+    margin-top: 15px;
+    font-size: 15px;
+    cursor: pointer;
 }
 
 @media only screen and (max-width: 768px) {
@@ -86,6 +152,12 @@
 
     .filter {
         padding: 15px 20px;
+        flex: 1;
+        min-width: 140px;
+    }
+
+    .clear-filters {
+        flex: 1;
     }
 }
 
@@ -98,6 +170,17 @@
     .search-area input {
         width: 100%;
         flex: auto;
+    }
+
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter,
+    .clear-filters {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .book-grid {

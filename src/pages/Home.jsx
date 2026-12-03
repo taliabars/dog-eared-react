@@ -1,13 +1,90 @@
 
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BookCard from "../components/BookCard";
 import GenreCard from "../components/GenreCard";
 import ReadingListCard from "../components/ReadingListCard";
 import BookCarousel from "../components/BookCarousel";
 import BookSlideshow from "../components/BookSlideshow";
+import { API_URL } from "../api";
 import "./Home.css";
 
+const genres = [
+    {
+        name: "ROMANCE",
+        image: "romance.jpg",
+        genre: "Romance"
+    },
+    {
+        name: "THRILLER",
+        image: "thriller.jpg",
+        genre: "Thriller"
+    },
+    {
+        name: "FANTASY",
+        image: "fantasy.jpg",
+        genre: "Fantasy"
+    },
+    {
+        name: "MYSTERY",
+        image: "mystery.jpg",
+        genre: "Mystery"
+    },
+    {
+        name: "HISTORICAL FICTION",
+        image: "historical.jpg",
+        genre: "Historical Fiction"
+    },
+    {
+        name: "CONTEMPORARY FICTION",
+        image: "contemporary.jpg",
+        genre: "Contemporary Fiction"
+    }
+];
+
 function Home() {
+    const [books, setBooks] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const getBooks = async () => {
+            try {
+                const response = await fetch(API_URL, {
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not load books.");
+                }
+
+                const data = await response.json();
+                setBooks(data);
+            } catch (err) {
+                if (err.name !== "AbortError") {
+                    console.error(err);
+                    setError("Unable to load featured books.");
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        getBooks();
+
+        return () => controller.abort();
+    }, []);
+
+    const featuredIds = [1, 12, 2, 10];
+
+    const featuredBooks = featuredIds
+        .map((id) => books.find((book) => book._id === id))
+        .filter((book) => book && book.rating === 5);
+
     return (
         <main>
             <section id="hero">
@@ -36,59 +113,57 @@ function Home() {
 
                 <p>Five-star reads that deserve a spot on your TBR.</p>
 
-                <div className="columns">
-                    <BookCard
-                        title="The Seven Husbands of Evelyn Hugo"
-                        author="Taylor Jenkins Reid"
-                        image="evelyn-hugo.jpg"
-                        genre="Historical Fiction"
-                        link="/book/1"
-                    />
+                {loading && (
+                    <p role="status">Loading featured books...</p>
+                )}
 
-                    <BookCard
-                        title="Welcome to Beach Town"
-                        author="Susan Wiggs"
-                        image="beach-town.jpg"
-                        genre="Contemporary Fiction"
-                        link="/book/12"
-                    />
+                {error && (
+                    <p role="alert">{error}</p>
+                )}
 
-                    <BookCard
-                        title="The It Girl"
-                        author="Ruth Ware"
-                        image="it-girl.jpg"
-                        genre="Mystery / Thriller"
-                    />
+                {!loading && !error && (
+                    <div className="columns">
+                        {featuredBooks.map((book) => (
+                            <BookCard
+                                key={book._id}
+                                title={book.title}
+                                author={book.author}
+                                image={book.img_name}
+                                genre={book.genre}
+                                rating={book.rating}
+                                link={`/book/${book._id}`}
+                            />
+                        ))}
 
-                    <BookCard
-                        title="Sandwich"
-                        author="Catherine Newman"
-                        image="sandwich.jpg"
-                        genre="Contemporary Fiction"
-                    />
-                </div>
+                        {featuredBooks.length === 0 && (
+                            <p>
+                                Explore Browse Books for more
+                                recommendations.
+                            </p>
+                        )}
+                    </div>
+                )}
             </section>
 
             <section id="genres">
                 <h2>Pick Your Poison</h2>
 
                 <p>
-                    Browse by genre and find exactly what you're in the mood for.
+                    Browse by genre and find exactly what
+                    you're in the mood for.
                 </p>
 
                 <div className="genre-columns">
-                    <GenreCard name="ROMANCE" image="romance.jpg" />
-                    <GenreCard name="THRILLER" image="thriller.jpg" />
-                    <GenreCard name="FANTASY" image="fantasy.jpg" />
-                    <GenreCard name="MYSTERY" image="mystery.jpg" />
-                    <GenreCard
-                        name="HISTORICAL FICTION"
-                        image="historical.jpg"
-                    />
-                    <GenreCard
-                        name="CONTEMPORARY FICTION"
-                        image="contemporary.jpg"
-                    />
+                    {genres.map((genre) => (
+                        <GenreCard
+                            key={genre.name}
+                            name={genre.name}
+                            image={genre.image}
+                            link={`/browse?genre=${encodeURIComponent(
+                                genre.genre
+                            )}`}
+                        />
+                    ))}
                 </div>
             </section>
 
@@ -96,15 +171,26 @@ function Home() {
                 <h2>What's your reading mood?</h2>
 
                 <p>
-                    Choose what you're craving and we'll help you find your
-                    next read.
+                    Choose what you're craving and we'll help
+                    you find your next read.
                 </p>
 
                 <div className="mood-options">
-                    <Link to="/find">I want something romantic</Link>
-                    <Link to="/find">Keep me on the edge of my seat</Link>
-                    <Link to="/find">Take me somewhere else</Link>
-                    <Link to="/find">Make me feel something</Link>
+                    <Link to="/reading-list/romance">
+                        I want something romantic
+                    </Link>
+
+                    <Link to="/reading-list/cant-put-down">
+                        Keep me on the edge of my seat
+                    </Link>
+
+                    <Link to="/browse?genre=Historical%20Fiction">
+                        Take me somewhere else
+                    </Link>
+
+                    <Link to="/reading-list/emotional-reads">
+                        Make me feel something
+                    </Link>
                 </div>
 
                 <Link className="light-button" to="/find">
@@ -115,25 +201,28 @@ function Home() {
             <section id="reading-lists">
                 <h2>A List for Every Mood</h2>
 
-                <p>Curated reads for whatever you're looking for next.</p>
+                <p>
+                    Curated reads for whatever you're
+                    looking for next.
+                </p>
 
                 <div className="columns">
                     <ReadingListCard
                         title="Books Worth the Hype"
                         image="hype.jpg"
-                        link="/reading-list"
+                        link="/reading-list/worth-the-hype"
                     />
 
                     <ReadingListCard
                         title="Can't-Put-It-Down Reads"
                         image="cant-put-down.jpg"
-                        link="/lists"
+                        link="/reading-list/cant-put-down"
                     />
 
                     <ReadingListCard
                         title="Books That Will Make You Cry"
                         image="cry.jpg"
-                        link="/lists"
+                        link="/reading-list/emotional-reads"
                     />
                 </div>
             </section>
